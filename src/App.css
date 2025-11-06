@@ -1,0 +1,297 @@
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  overflow-x: hidden;
+}
+
+/* Variables */
+:root {
+  --bg-main: #181A1B;
+  --bg-card: #252729;
+  --bg-card-hover: #2A2E30;
+  --text-main: #E0E0E0;
+  --text-muted: #9E9E9E;
+  --border-color: #444;
+  --accent: #38A89D;
+  --success: #4CAF50;
+  --danger: #F44336;
+}
+
+/* Base styles */
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Header styles */
+header {
+  text-align: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-bottom: 20px;
+  width: 100%;
+  height: 100%;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--text-main);
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+/* Main container */
+.container {
+  flex: 1;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  height: calc(100vh - 5rem);
+  overflow-y: auto;
+}
+/* Views */
+.dashboard-view,
+.form-view,
+.list-view {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dashboard grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.stat-card h3 {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-card .value {
+  font-size: 1.75rem;
+  font-weight: bold;
+  color: var(--text-main);
+}
+
+.value.profit { color: var(--success); }
+.value.loss { color: var(--danger); }
+
+/* Buttons */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 600;
+}
+
+.btn,
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--text-main);
+  border: none;
+  width: 100%;
+}
+
+.btn:hover,
+.btn-primary:hover {
+  background-color: #2C9589;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: #616161;
+  color: var(--text-main);
+  border: none;
+  width: 100%;
+}
+
+.btn-secondary:hover {
+  background-color: #757575;
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.btn-ghost:hover {
+  color: var(--text-main);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.btn-danger,
+.btn-delete {
+  background-color: var(--danger);
+  color: var(--text-main);
+  border: none;
+}
+
+.btn-delete {
+  background: none;
+  color: var(--danger);
+  font-size: 1.125rem;
+  padding: 0.25rem;
+}
+
+.btn-delete:hover {
+  color: #ff5252;
+}
+
+/* Forms */
+.form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  transition: all 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 168, 157, 0.2);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Trade list */
+.trade-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.trade-card,
+.trade-item {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  transition: transform 0.2s;
+}
+
+.trade-card:hover,
+.trade-item:hover {
+  transform: translateY(-2px);
+}
+
+.trade-card h4,
+.trade-item .coin {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.trade-card .meta,
+.trade-item .trade-details {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+.pnl {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.pnl.profit,
+.text-success {
+  color: var(--success);
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.pnl.loss,
+.text-danger {
+  color: var(--danger);
+  background: rgba(244, 67, 54, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+  
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .dashboard-actions {
+    flex-direction: column;
+  }
+  
+  .dashboard-actions button {
+    width: 100%;
+  }
+  
+  .trade-card,
+  .trade-item {
+    margin-bottom: 1rem;
+  }
+}
