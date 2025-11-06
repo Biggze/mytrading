@@ -105,9 +105,6 @@ export default function TradeList({ trades, onRemove, onClear, onNavigate }) {
           <li key={trade.id} className={`trade-item ${Number(trade.pnl) > 0 ? 'profit' : 'loss'}`} onClick={() => showDetails(trade)}>
             <div className="trade-header">
               <span className="coin">{trade.symbol || trade.nama_coin || '—'}</span>
-              <span className={`pl-percent ${Number(trade.pnl) > 0 ? 'text-success' : 'text-danger'}`}>
-                {Number(trade.profit_persen ?? trade.pnlPercent ?? 0).toFixed(2)}%
-              </span>
             </div>
 
             <div className="trade-details">
