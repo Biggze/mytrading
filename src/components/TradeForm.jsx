@@ -11,8 +11,8 @@ export default function TradeForm({ onAdd }) {
   const [leverage, setLeverage] = useState(1)
   const [hargaMasuk, setHargaMasuk] = useState('')
   const [hargaKeluar, setHargaKeluar] = useState('')
-  const [waktuMasuk, setWaktuMasuk] = useState('')
-  // replace waktuKeluar (datetime) with timeframe selection
+  // metode: scalping, intraday, swing
+  const [metode, setMetode] = useState('')
   const [timeframe, setTimeframe] = useState('')
   const [ukuranPosisiUsd, setUkuranPosisiUsd] = useState('')
   const [strategiEntry, setStrategiEntry] = useState('')
@@ -24,7 +24,7 @@ export default function TradeForm({ onAdd }) {
     setLeverage(1)
     setHargaMasuk('')
     setHargaKeluar('')
-    setWaktuMasuk('')
+    setMetode('')
     setTimeframe('1h')
     setUkuranPosisiUsd('')
     setStrategiEntry('')
@@ -32,43 +32,42 @@ export default function TradeForm({ onAdd }) {
     setKesalahan('')
   }
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    // validation: require all fields except screenshot
+  const [errors, setErrors] = useState({})
+
+  function validateAll() {
     const required = [
-      { k: 'Nama Coin', v: namaCoin },
-      { k: 'Posisi', v: posisi },
-      { k: 'Leverage', v: leverage },
-      { k: 'Harga Masuk', v: hargaMasuk },
-      { k: 'Harga Keluar', v: hargaKeluar },
-      { k: 'Waktu Masuk', v: waktuMasuk },
-      { k: 'Timeframe', v: timeframe },
-      { k: 'Ukuran Posisi (USD)', v: ukuranPosisiUsd },
-      { k: 'Strategi Entry', v: strategiEntry },
-      { k: 'Emosi', v: emosi },
-      { k: 'Analisis Kesalahan', v: kesalahan }
+      { k: 'Nama Coin', v: namaCoin, key: 'namaCoin' },
+      { k: 'Posisi', v: posisi, key: 'posisi' },
+      { k: 'Leverage', v: leverage, key: 'leverage' },
+      { k: 'Harga Masuk', v: hargaMasuk, key: 'hargaMasuk' },
+      { k: 'Harga Keluar', v: hargaKeluar, key: 'hargaKeluar' },
+  { k: 'Metode', v: metode, key: 'metode' },
+      { k: 'Timeframe', v: timeframe, key: 'timeframe' },
+      { k: 'Ukuran Posisi (USD)', v: ukuranPosisiUsd, key: 'ukuranPosisiUsd' },
+      { k: 'Strategi Entry', v: strategiEntry, key: 'strategiEntry' },
+      { k: 'Emosi', v: emosi, key: 'emosi' },
+      { k: 'Analisis Kesalahan', v: kesalahan, key: 'kesalahan' }
     ]
 
-    const missing = required.filter(r => r.v === undefined || r.v === null || String(r.v).trim() === '')
-    if (missing.length) {
-      // show alert
-      import('sweetalert2').then(Swal => {
-        Swal.default.fire({
-          icon: 'warning',
-          title: 'Field belum lengkap',
-          html: `Harap isi: <b>${missing.map(m => m.k).join(', ')}</b>`,
-          confirmButtonColor: '#38A89D'
-        })
-      })
-      return
-    }
+    const newErrors = {}
+    required.forEach(r => {
+      if (r.v === undefined || r.v === null || String(r.v).trim() === '') {
+        newErrors[r.key] = `${r.k} harus diisi`
+      }
+    })
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (!validateAll()) return
 
     const entry = numberOrZero(hargaMasuk)
     const exit = numberOrZero(hargaKeluar)
     const posUsd = numberOrZero(ukuranPosisiUsd)
     const lev = Math.max(1, Math.floor(Number(leverage) || 1))
 
-    // derive qty from position USD and entry price
     const qty = entry > 0 ? posUsd / entry : 0
 
     const priceDelta = posisi === 'short' ? (entry - exit) : (exit - entry)
@@ -76,7 +75,7 @@ export default function TradeForm({ onAdd }) {
 
     const trade = {
       id: Date.now(),
-      date: waktuMasuk || new Date().toISOString(),
+      date: new Date().toISOString(),
       symbol: namaCoin || '—',
       side: posisi,
       leverage: lev,
@@ -88,7 +87,7 @@ export default function TradeForm({ onAdd }) {
       notes: kesalahan,
       pnl,
       pnlLevered: pnl,
-      posisi_raw: { waktuMasuk, timeframe, ukuranPosisiUsd: posUsd, emosi }
+      posisi_raw: { metode, timeframe, ukuranPosisiUsd: posUsd, emosi }
     }
 
     onAdd(trade)
@@ -99,7 +98,8 @@ export default function TradeForm({ onAdd }) {
     <form onSubmit={handleSubmit} className="trade-form">
       <div className="form-group">
         <label htmlFor="nama_coin">Nama Coin</label>
-        <input id="nama_coin" value={namaCoin} onChange={e => setNamaCoin(e.target.value)} className="form-control" placeholder="Contoh: BTC/USDT" />
+        <input id="nama_coin" value={namaCoin} onChange={e => { setNamaCoin(e.target.value); setErrors(prev => ({...prev, namaCoin: undefined})) }} className={`form-control ${errors.namaCoin ? 'is-invalid' : ''}`} placeholder="Contoh: BTC/USDT" />
+        {errors.namaCoin && <div className="input-error">{errors.namaCoin}</div>}
       </div>
 
       <div className="form-group">
@@ -112,27 +112,36 @@ export default function TradeForm({ onAdd }) {
 
       <div className="form-group">
         <label htmlFor="leverage">Leverage</label>
-        <input id="leverage" type="number" value={leverage} onChange={e => setLeverage(e.target.value)} className="form-control" placeholder="Contoh: 20" />
+        <input id="leverage" type="number" value={leverage} onChange={e => { setLeverage(e.target.value); setErrors(prev => ({...prev, leverage: undefined})) }} className={`form-control ${errors.leverage ? 'is-invalid' : ''}`} placeholder="Contoh: 20" />
+        {errors.leverage && <div className="input-error">{errors.leverage}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="harga_masuk">Harga Masuk</label>
-        <input id="harga_masuk" value={hargaMasuk} onChange={e => setHargaMasuk(e.target.value)} className="form-control" placeholder="Contoh: 69000.50" />
+        <input id="harga_masuk" value={hargaMasuk} onChange={e => { setHargaMasuk(e.target.value); setErrors(prev => ({...prev, hargaMasuk: undefined})) }} className={`form-control ${errors.hargaMasuk ? 'is-invalid' : ''}`} placeholder="Contoh: 69000.50" />
+        {errors.hargaMasuk && <div className="input-error">{errors.hargaMasuk}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="harga_keluar">Harga Keluar</label>
-        <input id="harga_keluar" value={hargaKeluar} onChange={e => setHargaKeluar(e.target.value)} className="form-control" placeholder="Contoh: 68500.00" />
+        <input id="harga_keluar" value={hargaKeluar} onChange={e => { setHargaKeluar(e.target.value); setErrors(prev => ({...prev, hargaKeluar: undefined})) }} className={`form-control ${errors.hargaKeluar ? 'is-invalid' : ''}`} placeholder="Contoh: 68500.00" />
+        {errors.hargaKeluar && <div className="input-error">{errors.hargaKeluar}</div>}
       </div>
 
       <div className="form-group">
-        <label htmlFor="waktu_masuk">Waktu Masuk</label>
-        <input id="waktu_masuk" type="datetime-local" value={waktuMasuk} onChange={e => setWaktuMasuk(e.target.value)} className="form-control" />
+        <label htmlFor="metode">Metode</label>
+        <select id="metode" value={metode} onChange={e => { setMetode(e.target.value); setErrors(prev => ({...prev, metode: undefined})) }} className={`form-control ${errors.metode ? 'is-invalid' : ''}`}>
+          <option value="">-- Pilih Metode --</option>
+          <option value="scalping">Scalping</option>
+          <option value="intraday">Intraday</option>
+          <option value="swing">Swing</option>
+        </select>
+        {errors.metode && <div className="input-error">{errors.metode}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="timeframe">Timeframe</label>
-        <select id="timeframe" value={timeframe} onChange={e => setTimeframe(e.target.value)} className="form-control">
+        <select id="timeframe" value={timeframe} onChange={e => { setTimeframe(e.target.value); setErrors(prev => ({...prev, timeframe: undefined})) }} className={`form-control ${errors.timeframe ? 'is-invalid' : ''}`}>
           <option value="">-- Pilih Timeframe --</option>
           <option value="15m">15m</option>
           <option value="1h">1h</option>
@@ -140,42 +149,48 @@ export default function TradeForm({ onAdd }) {
           <option value="1d">1d</option>
           <option value="1w">1w</option>
         </select>
+        {errors.timeframe && <div className="input-error">{errors.timeframe}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="ukuran_posisi_usd">Ukuran Posisi (USD)</label>
-        <input id="ukuran_posisi_usd" value={ukuranPosisiUsd} onChange={e => setUkuranPosisiUsd(e.target.value)} className="form-control" placeholder="Contoh: 100" />
+        <input id="ukuran_posisi_usd" value={ukuranPosisiUsd} onChange={e => { setUkuranPosisiUsd(e.target.value); setErrors(prev => ({...prev, ukuranPosisiUsd: undefined})) }} className={`form-control ${errors.ukuranPosisiUsd ? 'is-invalid' : ''}`} placeholder="Contoh: 100" />
+        {errors.ukuranPosisiUsd && <div className="input-error">{errors.ukuranPosisiUsd}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="strategi_entry">Strategi Entry</label>
-        <select id="strategi_entry" value={strategiEntry} onChange={e => setStrategiEntry(e.target.value)} className="form-control">
+        <select id="strategi_entry" value={strategiEntry} onChange={e => { setStrategiEntry(e.target.value); setErrors(prev => ({...prev, strategiEntry: undefined})) }} className={`form-control ${errors.strategiEntry ? 'is-invalid' : ''}`}>
           <option value="">-- Pilih Strategi --</option>
           <option value="Breakout 4H">Breakout 4H</option>
           <option value="RSI Divergence">RSI Divergence</option>
           <option value="MA Cross">MA Cross</option>
           <option value="Lainnya">Lainnya</option>
         </select>
+        {errors.strategiEntry && <div className="input-error">{errors.strategiEntry}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="emosi">Emosi Saat Entry</label>
-        <select id="emosi" value={emosi} onChange={e => setEmosi(e.target.value)} className="form-control">
+        <select id="emosi" value={emosi} onChange={e => { setEmosi(e.target.value); setErrors(prev => ({...prev, emosi: undefined})) }} className={`form-control ${errors.emosi ? 'is-invalid' : ''}`}>
           <option value="">-- Pilih Emosi --</option>
           <option value="Disiplin">Disiplin</option>
           <option value="FOMO">FOMO</option>
           <option value="Serakah">Serakah</option>
           <option value="Ragu-ragu">Ragu-ragu</option>
         </select>
+        {errors.emosi && <div className="input-error">{errors.emosi}</div>}
       </div>
 
       <div className="form-group">
         <label htmlFor="kesalahan">Analisis Kesalahan (Jika Ada)</label>
-        <textarea id="kesalahan" value={kesalahan} onChange={e => setKesalahan(e.target.value)} className="form-control" placeholder="Contoh: Entry terlalu cepat, tidak menunggu konfirmasi..."></textarea>
+        <textarea id="kesalahan" value={kesalahan} onChange={e => { setKesalahan(e.target.value); setErrors(prev => ({...prev, kesalahan: undefined})) }} className={`form-control ${errors.kesalahan ? 'is-invalid' : ''}`} placeholder="Contoh: Entry terlalu cepat, tidak menunggu konfirmasi..."></textarea>
+        {errors.kesalahan && <div className="input-error">{errors.kesalahan}</div>}
       </div>
 
       <div className="actions">
-        <button type="submit" className="btn-submit">Simpan Trade</button>
+        {/** disable submit until all required fields filled */}
+        <button type="submit" className="btn-submit" disabled={!(String(namaCoin).trim() && String(posisi).trim() && String(leverage).trim() && String(hargaMasuk).trim() && String(hargaKeluar).trim() && String(metode).trim() && String(timeframe).trim() && String(ukuranPosisiUsd).trim() && String(strategiEntry).trim() && String(emosi).trim() && String(kesalahan).trim())}>Simpan Trade</button>
       </div>
     </form>
   )

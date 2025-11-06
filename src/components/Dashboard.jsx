@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Swal from 'sweetalert2'
 import { Line } from 'react-chartjs-2'
 import {
   Chart as ChartJS,
@@ -12,7 +13,6 @@ import {
   Filler,
 } from 'chart.js'
 
-// Register ChartJS components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -40,7 +40,6 @@ function calculateStats(trades) {
     total_profit_usd: total,
     win_rate: trades.length ? (wins.length / trades.length) * 100 : 0,
     total_trades: trades.length,
-    profit_factor: totalLosses ? totalWins / totalLosses : 0,
     avg_win_usd: wins.length ? totalWins / wins.length : 0,
     avg_loss_usd: losses.length ? totalLosses / losses.length : 0,
     top_strategi: getMostCommon(trades.map(t => t.strategy)),
@@ -60,7 +59,6 @@ function getMostCommon(arr) {
 }
 
 function prepareChartData(trades) {
-  // Sort trades by date
   const sortedTrades = [...trades].sort((a, b) => new Date(a.date) - new Date(b.date))
   
   let cumulative = 0
@@ -73,42 +71,55 @@ function prepareChartData(trades) {
   }
 }
 
-export default function Dashboard({ trades, onNavigate }) {
+export default function Dashboard({ trades, onNavigate, settings, onUpdateSettings }) {
   const stats = calculateStats(trades)
   const chartData = prepareChartData(trades)
-  // --- AKHIR DARI LOGIKA STATISTIK ---
-
+  const starting = Number(settings?.accountSize || 0)
+  const equity = starting + Number(stats.total_profit_usd || 0)
+  function showSettings() {
+    Swal.fire({
+      title: 'Ubah Saldo Awal (USD)',
+      input: 'number',
+      inputValue: starting || 10000,
+      inputAttributes: { min: 0, step: 1 },
+      showCancelButton: true,
+      confirmButtonText: 'Simpan'
+    }).then(res => {
+      if (res.isConfirmed) {
+        const v = Number(res.value) || 0
+        onUpdateSettings?.({ ...(settings || {}), accountSize: v })
+        Swal.fire('Tersimpan', `Saldo awal diset ke $${v}`, 'success')
+      }
+    })
+  }
   return (
     <div className="flex flex-col gap-6">
-      {/* Main P&L Card */}
-      <div className="card card-pl">
-        <h2>Total P/L (USD)</h2>
-        <div className={`amount ${stats.total_profit_usd >= 0 ? 'text-success' : 'text-danger'}`}>
-          ${currency(stats.total_profit_usd)}
+      <div className="card-grid">
+        <div className="card">
+          <h2>Saldo Awal</h2>
+          <div className="amount">${currency(starting)}</div>
+          <small>Modal awal akun</small>
         </div>
-        <small>Data Sepanjang Waktu</small>
+        <div className="card">
+          <h2>Saldo Sekarang</h2>
+          <div className={`amount ${equity >= starting ? 'text-success' : 'text-danger'}`}>${currency(equity)}</div>
+          <small>Modal + P/L saat ini</small>
+        </div>
+        <div className="card">
+          <h2>Total P/L</h2>
+          <div className={`amount ${stats.total_profit_usd >= 0 ? 'text-success' : 'text-danger'}`}>${currency(stats.total_profit_usd)}</div>
+          <small>Data Sepanjang Waktu</small>
+        </div>
       </div>
 
-      {/* Stats Grid */}
       <div className="card-grid">
         <div className="card">
           <h2>Win Rate</h2>
           <div className="stat">{stats.win_rate.toFixed(1)}%</div>
           <small>({stats.total_trades} Trades)</small>
         </div>
-        <div className="card">
-          <h2>Profit Factor</h2>
-          <div className={`stat ${
-            stats.profit_factor >= 1.5 ? 'text-success' : 
-            (stats.profit_factor >= 1 ? 'text-warning' : 'text-danger')
-          }`}>
-            {stats.profit_factor.toFixed(2)}
-          </div>
-          <small>(Total Profit / Total Loss)</small>
-        </div>
       </div>
 
-      {/* Chart Card */}
       <div className="card">
         <h2 style={{textAlign: 'center', marginBottom: '20px'}}>Grafik Profit Kumulatif</h2>
         <Line
@@ -148,7 +159,6 @@ export default function Dashboard({ trades, onNavigate }) {
         />
       </div>
 
-      {/* Analysis Card */}
       <div className="card">
         <h2 style={{textAlign: 'center', marginBottom: '20px'}}>Analisis Performa</h2>
         <ul className="analysis-list">
@@ -171,7 +181,6 @@ export default function Dashboard({ trades, onNavigate }) {
         </ul>
       </div>
  
-      {/* Action Buttons */}
       <div className="btns" style={{display: 'flex', flexDirection: 'column', gap: '10px'}}>
         <button className="btn-submit" onClick={() => onNavigate('form')}>
           + Tambah Trade Baru
@@ -179,6 +188,7 @@ export default function Dashboard({ trades, onNavigate }) {
         <button className="btn" onClick={() => onNavigate('list')}>
           Lihat Semua Riwayat Trade
         </button>
+        <button className="btn-ghost" onClick={showSettings}>Ubah Saldo</button>
       </div>
     </div>
   )

@@ -3,15 +3,45 @@ import Dashboard from './components/Dashboard'
 import TradeForm from './components/TradeForm'
 import TradeList from './components/TradeList'
 import { loadTrades, saveTrades, clearTrades } from './utils/storage'
+import { loadSettings, saveSettings } from './utils/settings'
+import Swal from 'sweetalert2'
 import './App.css'
 
 function App() {
   const [view, setView] = useState('dashboard') // dashboard, form, list
   const [trades, setTrades] = useState(() => loadTrades())
+  const [settings, setSettings] = useState(() => loadSettings())
 
   useEffect(() => {
     saveTrades(trades)
   }, [trades])
+
+  useEffect(() => {
+    saveSettings(settings)
+  }, [settings])
+
+  // On first load, if no settings saved, ask user for starting capital
+  useEffect(() => {
+    const key = 'trading_log_settings_v1'
+    const exists = localStorage.getItem(key)
+    if (!exists) {
+      Swal.fire({
+        title: 'Saldo Awal (USD)',
+        input: 'number',
+        inputLabel: 'Masukkan saldo awal akun Anda untuk memantau profit/loss',
+        inputValue: 10000,
+        inputAttributes: { min: 0, step: 1 },
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+      }).then(res => {
+        if (res.isConfirmed) {
+          const v = Number(res.value) || 0
+          setSettings({ accountSize: v })
+          saveSettings({ accountSize: v })
+        }
+      })
+    }
+  }, [])
 
   function handleAdd(trade) {
     setTrades(prev => [trade, ...prev]);
@@ -20,6 +50,10 @@ function App() {
 
   function handleRemove(id) {
     setTrades(prev => prev.filter(t => t.id !== id))
+  }
+
+  function handleEdit(updated) {
+    setTrades(prev => prev.map(t => t.id === updated.id ? updated : t))
   }
 
   function handleClear() {
@@ -43,7 +77,7 @@ function App() {
 
         {view === 'dashboard' && (
           <section className="dashboard-view">
-            <Dashboard trades={trades} onNavigate={navigate} />
+            <Dashboard trades={trades} onNavigate={navigate} settings={settings} onUpdateSettings={setSettings} />
           </section>
         )}
 
@@ -66,7 +100,13 @@ function App() {
                 <button className="btn-ghost" onClick={() => navigate('dashboard')}>Dashboard</button>
               </div>
             </div>
-            <TradeList trades={trades} onRemove={handleRemove} onClear={handleClear} onNavigate={navigate} />
+            <TradeList 
+              trades={trades} 
+              onRemove={handleRemove} 
+              onClear={handleClear} 
+              onNavigate={navigate} 
+              onEdit={handleEdit}
+            />
           </section>
         )}
       </main>

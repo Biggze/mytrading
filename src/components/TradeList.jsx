@@ -22,6 +22,9 @@ export default function TradeList({ trades, onRemove, onClear, onNavigate }) {
           <strong>Waktu Masuk:</strong> ${fmtDate(trade.date)}
         </div>
         <div class="trade-detail-row">
+          <strong>Metode:</strong> ${trade.posisi_raw?.metode || '-'}
+        </div>
+        <div class="trade-detail-row">
           <strong>Timeframe:</strong> ${trade.posisi_raw?.timeframe || '-'}
         </div>
         <div class="trade-detail-row">
@@ -105,6 +108,18 @@ export default function TradeList({ trades, onRemove, onClear, onNavigate }) {
           <li key={trade.id} className={`trade-item ${Number(trade.pnl) > 0 ? 'profit' : 'loss'}`} onClick={() => showDetails(trade)}>
             <div className="trade-header">
               <span className="coin">{trade.symbol || trade.nama_coin || '—'}</span>
+              <span
+                className="metode-badge"
+                style={{
+                  marginLeft: 8,
+                  fontSize: 12,
+                  padding: '2px 8px',
+                  borderRadius: 12,
+                  background: '#334155',
+                  color: '#E6FFFA',
+                  verticalAlign: 'middle'
+                }}
+              >{(trade.posisi_raw?.metode || '-').toString().replace(/^./, s => s.toUpperCase())}</span>
             </div>
 
             <div className="trade-details">
