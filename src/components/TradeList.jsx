@@ -109,16 +109,8 @@ export default function TradeList({ trades, onRemove, onClear, onNavigate }) {
             <div className="trade-header">
               <span className="coin">{trade.symbol || trade.nama_coin || '—'}</span>
               <span
-                className="metode-badge"
-                style={{
-                  marginLeft: 8,
-                  fontSize: 12,
-                  padding: '2px 8px',
-                  borderRadius: 12,
-                  background: '#334155',
-                  color: '#E6FFFA',
-                  verticalAlign: 'middle'
-                }}
+                className={`metode-badge ${trade.posisi_raw?.metode || ''}`}
+                title={`Metode: ${trade.posisi_raw?.metode || '-'}`}
               >{(trade.posisi_raw?.metode || '-').toString().replace(/^./, s => s.toUpperCase())}</span>
             </div>
 
@@ -142,16 +134,6 @@ export default function TradeList({ trades, onRemove, onClear, onNavigate }) {
                   handleDelete(trade.id)
                 }} 
                 title="Hapus"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: '4px 8px',
-                  cursor: 'pointer',
-                  transition: 'transform 0.2s',
-                  color: '#F44336'
-                }}
-                onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.2)'}
-                onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
               >
                 <svg 
                   viewBox="0 0 24 24" 

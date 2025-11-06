@@ -272,6 +272,46 @@ header h1 {
   background: rgba(244, 67, 54, 0.1);
 }
 
+/* metode badge */
+.metode-badge {
+  margin-left: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #334155;
+  color: #E6FFFA;
+  vertical-align: middle;
+  display: inline-block;
+}
+.metode-badge.scalping { background: #065F46; } /* green */
+.metode-badge.intraday { background: #B45309; } /* amber */
+.metode-badge.swing { background: #1E40AF; } /* blue */
+
+/* Modal overlay for editing */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 1rem;
+}
+.modal {
+  width: 100%;
+  max-width: 720px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+@media (max-width: 480px) {
+  .modal { height: 100%; border-radius: 0.5rem; padding: 0.75rem; overflow-y: auto; }
+  .modal-overlay { align-items: flex-end; }
+}
 /* Responsive */
 @media (max-width: 768px) {
   .container {

@@ -190,7 +190,7 @@ export default function TradeForm({ onAdd }) {
 
       <div className="actions">
         {/** disable submit until all required fields filled */}
-        <button type="submit" className="btn-submit" disabled={!(String(namaCoin).trim() && String(posisi).trim() && String(leverage).trim() && String(hargaMasuk).trim() && String(hargaKeluar).trim() && String(metode).trim() && String(timeframe).trim() && String(ukuranPosisiUsd).trim() && String(strategiEntry).trim() && String(emosi).trim() && String(kesalahan).trim())}>Simpan Trade</button>
+        <button type="submit" className="btn-submit" disabled={!(String(namaCoin).trim() && String(posisi).trim() && String(leverage).trim() && String(hargaMasuk).trim() && String(hargaKeluar).trim() && String(metode).trim() && String(timeframe).trim() && String(ukuranPosisiUsd).trim() && String(strategiEntry).trim() && String(emosi).trim())}>Simpan Trade</button>
       </div>
     </form>
   )

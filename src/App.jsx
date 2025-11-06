@@ -52,9 +52,7 @@ function App() {
     setTrades(prev => prev.filter(t => t.id !== id))
   }
 
-  function handleEdit(updated) {
-    setTrades(prev => prev.map(t => t.id === updated.id ? updated : t))
-  }
+
 
   function handleClear() {
     if (confirm('Clear all trades? This cannot be undone.')) {
@@ -104,8 +102,7 @@ function App() {
               trades={trades} 
               onRemove={handleRemove} 
               onClear={handleClear} 
-              onNavigate={navigate} 
-              onEdit={handleEdit}
+              onNavigate={navigate}
             />
           </section>
         )}
